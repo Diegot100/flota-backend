@@ -18,6 +18,8 @@
         <module>catalogo-service</module>
         <module>mantenciones-service</module>
         <module>viajes-service</module>
+        <module>facturacion-service</module>
+        <module>reportes-service</module>
         <module>gateway</module>
     </modules>
 </project>

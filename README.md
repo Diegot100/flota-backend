@@ -13,6 +13,8 @@ Backend del sistema de control de flota. Spring Boot 3.3, Java 17, MySQL 8 y un 
 | conductores-service | 8084 | conductores_db | CRUD de conductores |
 | vehiculos-service | 8085 | vehiculos_db | CRUD de vehículos y alertas de mantención |
 | viajes-service | 8086 | viajes_db | Viajes y combustible: solicitar, asignar, avanzar, cancelar, novedades y cargas |
+| facturacion-service | 8089 | facturacion_db | Facturas de viajes entregados: borrador, emisión y anulación con nota de crédito |
+| reportes-service | 8090 | reportes_db | Reportes de ventas y operación, con historial de reportes guardados |
 | mantenciones-service | 8087 | mantenciones_db | Mantenciones: registrar, modificar, eliminar, iniciar y cerrar |
 | catalogo-service | 8088 | catalogo_db | CRUD de tipos de servicio y tarifas |
 | flota-common | no aplica | no aplica | Librería compartida: validación JWT, errores, OpenAPI y clientes internos |
@@ -55,6 +57,8 @@ O uno por uno, en este orden (vehiculos-service debe estar antes que mantencione
     java -jar catalogo-service/target/catalogo-service-1.0.0.jar
     java -jar mantenciones-service/target/mantenciones-service-1.0.0.jar
     java -jar viajes-service/target/viajes-service-1.0.0.jar
+    java -jar facturacion-service/target/facturacion-service-1.0.0.jar
+    java -jar reportes-service/target/reportes-service-1.0.0.jar
     java -jar gateway/target/gateway-1.0.0.jar
 
 Variables de entorno opcionales: `DB_USER` (por defecto root), `DB_PASSWORD`, `DB_HOST`, `JWT_SECRET`, `INTERNAL_KEY`, `SEED_PASSWORD`, `CORS_ALLOWED_ORIGINS`.
@@ -69,6 +73,8 @@ El `JWT_SECRET` y el `INTERNAL_KEY` deben ser iguales en todos los servicios.
 - conductores-service: http://localhost:8084/swagger-ui.html
 - vehiculos-service: http://localhost:8085/swagger-ui.html
 - viajes-service: http://localhost:8086/swagger-ui.html
+- facturacion-service: http://localhost:8089/swagger-ui.html
+- reportes-service: http://localhost:8090/swagger-ui.html
 - mantenciones-service: http://localhost:8087/swagger-ui.html
 - catalogo-service: http://localhost:8088/swagger-ui.html
 

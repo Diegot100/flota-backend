@@ -1,5 +1,5 @@
 $raiz = Split-Path -Parent $PSScriptRoot
-$servicios = @("usuarios-service", "auth-service", "clientes-service", "conductores-service", "vehiculos-service", "catalogo-service", "mantenciones-service", "viajes-service", "gateway")
+$servicios = @("usuarios-service", "auth-service", "clientes-service", "conductores-service", "vehiculos-service", "catalogo-service", "mantenciones-service", "viajes-service", "facturacion-service", "reportes-service", "gateway")
 
 foreach ($s in $servicios) {
     $carpeta = Join-Path $raiz "$s\target"
