@@ -1,0 +1,69 @@
+# Transportes Rápido - Backend (microservicios)
+
+Backend del sistema de control de flota. Spring Boot 3.3, Java 17, MySQL 8 y un API Gateway que publica alias para cada microservicio.
+
+## Estructura
+
+| Módulo | Puerto | Base de datos | Función |
+|---|---|---|---|
+| gateway | 8080 | no tiene | Entrada única; el frontend solo conoce los alias |
+| auth-service | 8081 | auth_db | Login, refresh y logout con JWT |
+| usuarios-service | 8082 | usuarios_db | CRUD de usuarios del sistema (solo ADMIN) |
+| flota-common | no aplica | no aplica | Librería compartida: validación JWT, errores y OpenAPI |
+
+## Alias del gateway
+
+El frontend llama siempre a `http://localhost:8080/api/<alias>/...`; el gateway reescribe la ruta hacia el servicio real.
+
+| Alias público | Servicio real | Ruta interna |
+|---|---|---|
+| /api/acceso | auth-service | /api/auth |
+| /api/cuentas | usuarios-service | /api/usuarios |
+| /api/empresas | clientes | /api/clientes |
+| /api/choferes | conductores | /api/conductores |
+| /api/flota | vehiculos | /api/vehiculos |
+| /api/despachos | viajes | /api/viajes |
+| /api/consumos | viajes | /api/combustible |
+| /api/taller | mantenciones | /api/mantenciones |
+| /api/servicios | catalogo | /api/servicios |
+| /api/cobranza | facturacion | /api/facturas |
+| /api/informes | reportes | /api/reportes |
+
+## Compilar
+
+    mvn clean package -DskipTests
+
+## Ejecutar (una terminal por servicio, en este orden)
+
+    java -jar usuarios-service/target/usuarios-service-1.0.0.jar
+    java -jar auth-service/target/auth-service-1.0.0.jar
+    java -jar gateway/target/gateway-1.0.0.jar
+
+Variables de entorno opcionales: `DB_USER` (por defecto root), `DB_PASSWORD`, `DB_HOST`, `JWT_SECRET`, `INTERNAL_KEY`, `SEED_PASSWORD`, `CORS_ALLOWED_ORIGINS`.
+
+El `JWT_SECRET` y el `INTERNAL_KEY` deben ser iguales en todos los servicios.
+
+## Swagger
+
+- auth-service: http://localhost:8081/swagger-ui.html
+- usuarios-service: http://localhost:8082/swagger-ui.html
+
+## Seguridad
+
+- El login valida credenciales contra usuarios-service mediante una ruta interna protegida con la cabecera `X-Internal-Key`; esa ruta no se publica en el gateway.
+- El access token JWT (15 minutos) lleva el id, el rol y los vínculos del usuario, así cada servicio valida la firma sin consultar a otro.
+- El refresh token (7 días) se guarda hasheado con SHA-256 en auth_db y rota en cada uso; reutilizar uno revocado cierra todas las sesiones del usuario.
+- Las contraseñas se guardan con BCrypt.
+
+## Usuarios de demostración
+
+Se crean al primer arranque de usuarios-service. Contraseña por defecto: `Flota2026!`.
+
+| Usuario | Rol |
+|---|---|
+| admin | ADMIN |
+| supervisor | SUPERVISOR |
+| jefe | JEFE |
+| mantencion | MANTENIMIENTO |
+| andes, sur, robles | CLIENTE |
+| hector, marcela, ivan | CONDUCTOR |
