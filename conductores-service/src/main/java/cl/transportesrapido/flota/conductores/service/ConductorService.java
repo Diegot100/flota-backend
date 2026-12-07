@@ -2,6 +2,7 @@ package cl.transportesrapido.flota.conductores.service;
 
 import cl.transportesrapido.flota.common.error.RecursoNoEncontradoException;
 import cl.transportesrapido.flota.common.error.ReglaNegocioException;
+import cl.transportesrapido.flota.common.interno.ViajesUso;
 import cl.transportesrapido.flota.conductores.dto.CambioEstadoConductorRequest;
 import cl.transportesrapido.flota.conductores.dto.ConductorRequest;
 import cl.transportesrapido.flota.conductores.dto.ConductorResponse;
@@ -19,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ConductorService {
 
     private final ConductorRepository conductores;
+    private final ViajesUso viajesUso;
 
     @Transactional(readOnly = true)
     public List<ConductorResponse> listar() {
@@ -61,6 +63,9 @@ public class ConductorService {
         Conductor c = buscar(id);
         if (c.getEstado() == EstadoConductor.EN_VIAJE) {
             throw new ReglaNegocioException("No se puede eliminar un conductor que está en viaje");
+        }
+        if (viajesUso.conductorEnUso(id)) {
+            throw new ReglaNegocioException("No se puede eliminar el conductor porque tiene viajes o cargas de combustible asociados");
         }
         conductores.delete(c);
         conductores.flush();

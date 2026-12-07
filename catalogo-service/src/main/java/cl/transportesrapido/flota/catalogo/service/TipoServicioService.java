@@ -6,6 +6,7 @@ import cl.transportesrapido.flota.catalogo.model.TipoServicio;
 import cl.transportesrapido.flota.catalogo.repository.TipoServicioRepository;
 import cl.transportesrapido.flota.common.error.RecursoNoEncontradoException;
 import cl.transportesrapido.flota.common.error.ReglaNegocioException;
+import cl.transportesrapido.flota.common.interno.ViajesUso;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class TipoServicioService {
 
     private final TipoServicioRepository servicios;
+    private final ViajesUso viajesUso;
 
     @Transactional(readOnly = true)
     public List<TipoServicioResponse> listar() {
@@ -53,6 +55,9 @@ public class TipoServicioService {
     @Transactional
     public void eliminar(String codigo) {
         TipoServicio s = buscar(codigo);
+        if (viajesUso.servicioEnUso(s.getCodigo())) {
+            throw new ReglaNegocioException("No se puede eliminar el servicio porque tiene viajes asociados");
+        }
         servicios.delete(s);
         servicios.flush();
     }

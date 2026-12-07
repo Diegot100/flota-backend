@@ -2,6 +2,7 @@ package cl.transportesrapido.flota.vehiculos.service;
 
 import cl.transportesrapido.flota.common.error.RecursoNoEncontradoException;
 import cl.transportesrapido.flota.common.error.ReglaNegocioException;
+import cl.transportesrapido.flota.common.interno.ViajesUso;
 import cl.transportesrapido.flota.vehiculos.dto.CambioEstadoVehiculoRequest;
 import cl.transportesrapido.flota.vehiculos.dto.VehiculoRequest;
 import cl.transportesrapido.flota.vehiculos.dto.VehiculoResponse;
@@ -19,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class VehiculoService {
 
     private final VehiculoRepository vehiculos;
+    private final ViajesUso viajesUso;
 
     @Transactional(readOnly = true)
     public List<VehiculoResponse> listar() {
@@ -68,6 +70,9 @@ public class VehiculoService {
         Vehiculo v = buscar(patente);
         if (v.getEstado() == EstadoVehiculo.EN_VIAJE) {
             throw new ReglaNegocioException("No se puede eliminar un vehículo que está en viaje");
+        }
+        if (viajesUso.vehiculoEnUso(v.getPatente())) {
+            throw new ReglaNegocioException("No se puede eliminar el vehículo porque tiene viajes o cargas de combustible asociados");
         }
         vehiculos.delete(v);
         vehiculos.flush();

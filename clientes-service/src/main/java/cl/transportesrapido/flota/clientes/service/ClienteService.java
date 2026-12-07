@@ -5,6 +5,8 @@ import cl.transportesrapido.flota.clientes.dto.ClienteResponse;
 import cl.transportesrapido.flota.clientes.model.Cliente;
 import cl.transportesrapido.flota.clientes.repository.ClienteRepository;
 import cl.transportesrapido.flota.common.error.RecursoNoEncontradoException;
+import cl.transportesrapido.flota.common.error.ReglaNegocioException;
+import cl.transportesrapido.flota.common.interno.ViajesUso;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
@@ -16,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ClienteService {
 
     private final ClienteRepository clientes;
+    private final ViajesUso viajesUso;
 
     @Transactional(readOnly = true)
     public List<ClienteResponse> listar() {
@@ -44,6 +47,9 @@ public class ClienteService {
     @Transactional
     public void eliminar(Long id) {
         Cliente c = buscar(id);
+        if (viajesUso.clienteEnUso(id)) {
+            throw new ReglaNegocioException("No se puede eliminar el cliente porque tiene viajes asociados");
+        }
         clientes.delete(c);
         clientes.flush();
     }
