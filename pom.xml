@@ -12,6 +12,11 @@
         <module>flota-common</module>
         <module>auth-service</module>
         <module>usuarios-service</module>
+        <module>clientes-service</module>
+        <module>conductores-service</module>
+        <module>vehiculos-service</module>
+        <module>catalogo-service</module>
+        <module>mantenciones-service</module>
         <module>gateway</module>
     </modules>
 </project>
