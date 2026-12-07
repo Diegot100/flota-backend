@@ -17,6 +17,7 @@
         <module>vehiculos-service</module>
         <module>catalogo-service</module>
         <module>mantenciones-service</module>
+        <module>viajes-service</module>
         <module>gateway</module>
     </modules>
 </project>

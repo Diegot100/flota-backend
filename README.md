@@ -12,6 +12,7 @@ Backend del sistema de control de flota. Spring Boot 3.3, Java 17, MySQL 8 y un 
 | clientes-service | 8083 | clientes_db | CRUD de clientes |
 | conductores-service | 8084 | conductores_db | CRUD de conductores |
 | vehiculos-service | 8085 | vehiculos_db | CRUD de vehículos y alertas de mantención |
+| viajes-service | 8086 | viajes_db | Viajes y combustible: solicitar, asignar, avanzar, cancelar, novedades y cargas |
 | mantenciones-service | 8087 | mantenciones_db | Mantenciones: registrar, modificar, eliminar, iniciar y cerrar |
 | catalogo-service | 8088 | catalogo_db | CRUD de tipos de servicio y tarifas |
 | flota-common | no aplica | no aplica | Librería compartida: validación JWT, errores, OpenAPI y clientes internos |
@@ -53,6 +54,7 @@ O uno por uno, en este orden (vehiculos-service debe estar antes que mantencione
     java -jar vehiculos-service/target/vehiculos-service-1.0.0.jar
     java -jar catalogo-service/target/catalogo-service-1.0.0.jar
     java -jar mantenciones-service/target/mantenciones-service-1.0.0.jar
+    java -jar viajes-service/target/viajes-service-1.0.0.jar
     java -jar gateway/target/gateway-1.0.0.jar
 
 Variables de entorno opcionales: `DB_USER` (por defecto root), `DB_PASSWORD`, `DB_HOST`, `JWT_SECRET`, `INTERNAL_KEY`, `SEED_PASSWORD`, `CORS_ALLOWED_ORIGINS`.
@@ -66,6 +68,7 @@ El `JWT_SECRET` y el `INTERNAL_KEY` deben ser iguales en todos los servicios.
 - clientes-service: http://localhost:8083/swagger-ui.html
 - conductores-service: http://localhost:8084/swagger-ui.html
 - vehiculos-service: http://localhost:8085/swagger-ui.html
+- viajes-service: http://localhost:8086/swagger-ui.html
 - mantenciones-service: http://localhost:8087/swagger-ui.html
 - catalogo-service: http://localhost:8088/swagger-ui.html
 
@@ -75,6 +78,7 @@ El `JWT_SECRET` y el `INTERNAL_KEY` deben ser iguales en todos los servicios.
 - El access token JWT (15 minutos) lleva el id, el rol y los vínculos del usuario, así cada servicio valida la firma sin consultar a otro.
 - El refresh token (7 días) se guarda hasheado con SHA-256 en auth_db y rota en cada uso; reutilizar uno revocado cierra todas las sesiones del usuario.
 - Las contraseñas se guardan con BCrypt.
+- Las operaciones entre servicios usan compensación: si una llamada falla después de otra, se revierte el cambio anterior (por ejemplo al asignar un viaje).
 - Los servicios se comunican entre sí por rutas `/internal/**` protegidas con la cabecera `X-Internal-Key`; el gateway no las publica.
 
 ## Usuarios de demostración
